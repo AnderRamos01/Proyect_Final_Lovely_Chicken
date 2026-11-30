@@ -1,0 +1,87 @@
+﻿@model IEnumerable<ProyectoDiseño.Models.Pedido>
+@{
+    ViewData["Title"] = "Pedidos en Cocina";
+}
+
+<h2 class="mb-4"><i class="bi bi-fire"></i> Pedidos en Cocina</h2>
+
+@if (TempData["Mensaje"] is string mensaje)
+{
+    <div class="alert alert-success" role="status">@mensaje</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        No hay pedidos registrados ni en cocina en este momento.
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach (var pedido in Model)
+        {
+            var version = pedido.Version != null ? Convert.ToBase64String(pedido.Version) : string.Empty;
+
+            <div class="col">
+                <div class="card h-100 border-warning shadow-sm">
+                    <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-0">
+                                @(pedido.TipoAtencion == "SALON" ? $"Mesa #{pedido.Mesa?.Numero}" : pedido.TipoAtencion.Replace("_", " "))
+                            </h5>
+                            <small class="fw-semibold">@pedido.Estado.Replace("_", " ")</small>
+                        </div>
+                        <span class="badge bg-dark">@pedido.Fecha.ToString("HH:mm")</span>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush mb-3">
+                            @foreach (var detalle in pedido.DetallesPedido)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center fs-5">
+                                    <div>
+                                        <span><strong>@detalle.Cantidad x</strong> @detalle.Producto?.Nombre</span>
+                                        @if (!string.IsNullOrWhiteSpace(detalle.Observaciones))
+                                        {
+                                            <small class="d-block text-danger">@detalle.Observaciones</small>
+                                        }
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                    <div class="card-footer d-flex gap-2">
+                        @if (pedido.Estado == "REGISTRADO")
+                        {
+                            <form asp-action="CambiarEstado" method="post" class="w-100">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="idPedido" value="@pedido.IdPedido" />
+                                <input type="hidden" name="nuevoEstado" value="EN_COCINA" />
+                                <input type="hidden" name="version" value="@version" />
+                                <button type="submit" class="btn btn-outline-primary w-100">En Preparación</button>
+                            </form>
+                        }
+                        <form asp-action="CambiarEstado" method="post" class="w-100">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="idPedido" value="@pedido.IdPedido" />
+                            <input type="hidden" name="nuevoEstado" value="LISTO" />
+                            <input type="hidden" name="version" value="@version" />
+                            <button type="submit" class="btn btn-success w-100"><i class="bi bi-check-lg"></i> Listo</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<script>
+    // Recarga la pantalla automáticamente cada 15 segundos para recibir nuevos pedidos
+    setTimeout(function () {
+        location.reload();
+    }, 15000);
+</script>

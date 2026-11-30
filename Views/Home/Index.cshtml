@@ -1,0 +1,289 @@
+﻿@inject Microsoft.Extensions.Options.IOptions<ProyectoDiseño.Services.TiendaOptions> Tienda
+@{
+    ViewData["Title"] = "Bienvenido · Pollos a la brasa y parrillas";
+
+    var whatsappNumero = "51973615753";
+    var whatsappMensaje = Uri.EscapeDataString("¡Hola Lovely Chicken! Quisiera hacer un pedido.");
+    var whatsappUrl = $"https://wa.me/{whatsappNumero}?text={whatsappMensaje}";
+}
+
+<style>
+    :root {
+        --lc-vino: #812323;
+        --lc-vino-oscuro: #5c1616;
+        --lc-dorado: #e89d25;
+        --lc-dorado-claro: #fff3dc;
+        --lc-crema: #fff9f2;
+        --lc-texto: #231919;
+        --lc-whatsapp: #1ebe5d;
+        --lc-whatsapp-hover: #179b4b;
+    }
+
+    .hero-lc {
+        background: linear-gradient(135deg, var(--lc-vino-oscuro) 0%, var(--lc-vino) 60%, #a63228 100%);
+        color: #ffffff;
+        border-radius: 24px;
+        padding: 3rem 2.25rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 18px 40px rgba(129, 35, 35, 0.22);
+    }
+
+    .hero-badge {
+        display: inline-block;
+        background: rgba(232, 157, 37, 0.2);
+        border: 1px solid rgba(232, 157, 37, 0.55);
+        color: #ffd37d;
+        font-weight: 600;
+        font-size: 0.85rem;
+        letter-spacing: 0.06em;
+        padding: 0.4rem 0.9rem;
+        border-radius: 999px;
+        margin-bottom: 1rem;
+    }
+
+    .hero-title {
+        font-size: clamp(2rem, 4vw, 3.1rem);
+        font-weight: 800;
+        line-height: 1.12;
+        margin-bottom: 1rem;
+    }
+
+    .hero-title span {
+        color: #ffd166;
+    }
+
+    .hero-subtitle {
+        color: rgba(255, 255, 255, 0.88);
+        font-size: 1.08rem;
+        max-width: 58ch;
+        margin-bottom: 1.75rem;
+    }
+
+    .btn-whatsapp-hero {
+        background-color: var(--lc-whatsapp);
+        color: #ffffff;
+        font-weight: 700;
+        border: none;
+        padding: 0.85rem 1.5rem;
+        border-radius: 14px;
+        box-shadow: 0 10px 22px rgba(30, 190, 93, 0.35);
+        transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-whatsapp-hero:hover {
+        background-color: var(--lc-whatsapp-hover);
+        color: #ffffff;
+        transform: translateY(-2px);
+    }
+
+    .btn-dorado {
+        background-color: var(--lc-dorado);
+        color: #231919;
+        font-weight: 700;
+        border: none;
+        padding: 0.85rem 1.4rem;
+        border-radius: 14px;
+    }
+
+    .btn-dorado:hover {
+        background-color: #f3ad3b;
+        color: #231919;
+    }
+
+    .quick-order-box {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        padding: 1.75rem;
+    }
+
+    .social-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding: 0.6rem 1.1rem;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        background: #ffffff;
+        color: var(--lc-texto);
+        border: 1px solid #eadcd4;
+        transition: all 0.15s ease;
+    }
+
+    .social-pill:hover {
+        transform: translateY(-2px);
+        border-color: var(--lc-vino);
+        color: var(--lc-vino);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .feature-card {
+        background: var(--lc-crema);
+        border: 1px solid #f0e1d4;
+        border-radius: 18px;
+        padding: 1.6rem;
+        height: 100%;
+    }
+
+    .feature-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: var(--lc-dorado-claro);
+        color: var(--lc-vino);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .whatsapp-float {
+        position: fixed;
+        right: 22px;
+        bottom: 22px;
+        z-index: 1050;
+        background: var(--lc-whatsapp);
+        color: #fff;
+        padding: 0.8rem 1.2rem;
+        border-radius: 999px;
+        font-weight: 700;
+        text-decoration: none;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .whatsapp-float:hover {
+        background: var(--lc-whatsapp-hover);
+        color: #fff;
+    }
+</style>
+<section class="hero-lc mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="hero-badge">🔥 POLLERÍA &amp; PARRILLAS · CAJAMARCA</span>
+            <h1 class="hero-title">
+                El auténtico sabor a la brasa, <span>hecho para compartir</span>.
+            </h1>
+            <p class="hero-subtitle">
+                Pide tu pollo a la brasa favorito al instante por <strong>WhatsApp sin crear cuenta</strong>, o inicia sesión para armar tu pedido online con seguimiento en vivo.
+            </p>
+
+            <div class="d-flex flex-wrap gap-3">
+                <a href="@whatsappUrl" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp-hero">
+                    💬 Pedir por WhatsApp
+                </a>
+
+                @if (User.IsInRole("Cliente"))
+                {
+                    <a asp-controller="Cliente" asp-action="Index" class="btn btn-dorado">
+                        🍗 Ver nuestra carta
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Login" asp-action="Index" class="btn btn-dorado">
+                        🛒 Pedir en la web
+                    </a>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="quick-order-box">
+                <h2 class="h5 fw-bold mb-2">📲 Atención rápida y redes</h2>
+                <p class="small mb-3" style="color: rgba(255,255,255,0.85);">
+                    ¿No quieres registrarte? Escríbenos directo por WhatsApp o contáctanos en nuestras redes oficiales:
+                </p>
+
+                <div class="d-grid gap-2 mb-3">
+                    <a href="@whatsappUrl" target="_blank" rel="noopener noreferrer" class="btn btn-light fw-bold text-start d-flex justify-content-between align-items-center">
+                        <span>🟢 WhatsApp Pedidos Directos</span>
+                        <span class="badge bg-success">Sin registro</span>
+                    </a>
+                    <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light text-start">
+                        📘 Facebook · Lovely Chicken Cajamarca
+                    </a>
+                    <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light text-start">
+                        📸 Instagram · @@lovelychicken.pe
+                    </a>
+                    <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light text-start">
+                        🎵 TikTok · Promos y combos
+                    </a>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Tienda.Value.Horario))
+                {
+                    <div class="small pt-2 border-top border-light border-opacity-25">
+                        🕒 <strong>Horario:</strong> @Tienda.Value.Horario
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-4">
+    <div class="p-3 p-md-4 rounded-4 border" style="background: #fff9f2; border-color: #f0dfd1 !important;">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <h2 class="h6 fw-bold mb-1" style="color: var(--lc-vino);">CONÉCTATE CON LOVELY CHICKEN</h2>
+                <p class="mb-0 text-muted small">Haz tu pedido al toque por WhatsApp o entérate de nuestras promociones del día.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="@whatsappUrl" target="_blank" rel="noopener noreferrer" class="social-pill">
+                    💬 WhatsApp
+                </a>
+                <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" class="social-pill">
+                    📘 Facebook
+                </a>
+                <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="social-pill">
+                    📸 Instagram
+                </a>
+                <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="social-pill">
+                    🎵 TikTok
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="feature-card">
+            <div class="feature-icon">💬</div>
+            <h3 class="h5 fw-bold" style="color: var(--lc-vino);">Pedido sin registro</h3>
+            <p class="text-muted mb-0">
+                Pide en segundos por WhatsApp enviando lo que deseas y tu dirección o recojo en tienda, sin llenar formularios.
+            </p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="feature-card">
+            <div class="feature-icon">🍽️</div>
+            <h3 class="h5 fw-bold" style="color: var(--lc-vino);">En salón o para llevar</h3>
+            <p class="text-muted mb-0">
+                Disfruta recién salido del horno en nuestras mesas o recoge tu pedido listo sin hacer cola.
+            </p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="feature-card">
+            <div class="feature-icon">💳</div>
+            <h3 class="h5 fw-bold" style="color: var(--lc-vino);">Pago fácil y seguro</h3>
+            <p class="text-muted mb-0">
+                Aceptamos efectivo, Yape y pago con tarjeta POS en local para tu mayor comodidad.
+            </p>
+        </div>
+    </div>
+</section>
+
+<a href="@whatsappUrl" target="_blank" rel="noopener noreferrer" class="whatsapp-float" aria-label="Pedir por WhatsApp sin registrarse">
+    💬 Pedir por WhatsApp
+</a>

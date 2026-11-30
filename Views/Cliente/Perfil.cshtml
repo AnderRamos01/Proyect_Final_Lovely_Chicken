@@ -1,0 +1,10 @@
+@model ProyectoDiseño.ViewsModels.PerfilViewModel
+@{ViewData["Title"]="Mi perfil";}
+<h1 class="page-heading">Mi perfil</h1><p class="muted">Actualiza tus datos para facilitar tus próximos pedidos.</p><form method="post" class="surface" style="max-width:700px"><div asp-validation-summary="All" class="text-danger"></div>
+<label asp-for="Nombres" class="form-label"></label><input asp-for="Nombres" class="form-control mb-3" autocomplete="given-name" />
+<label asp-for="Apellidos" class="form-label"></label><input asp-for="Apellidos" class="form-control mb-3" autocomplete="family-name" />
+<label asp-for="Telefono" class="form-label">Teléfono</label><input asp-for="Telefono" class="form-control mb-3" autocomplete="tel" />
+<label asp-for="Direccion" class="form-label">Dirección</label><input asp-for="Direccion" class="form-control mb-3" autocomplete="street-address" />
+<label asp-for="ReferenciaDireccion" class="form-label">Referencia de la dirección</label><input asp-for="ReferenciaDireccion" class="form-control mb-3" />
+<button class="btn btn-lovely">Guardar mis datos</button></form>
+@section Scripts{<partial name="_ValidationScriptsPartial" />}

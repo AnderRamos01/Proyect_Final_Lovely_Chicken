@@ -1,0 +1,120 @@
+@model List<ProyectoDiseño.Models.Producto>
+
+@{
+    ViewData["Title"] = "Carta y categorías";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="page-heading">Carta y categorías</h1>
+
+    <a asp-action="Editar" class="btn btn-lovely">
+        + Nuevo producto
+    </a>
+</div>
+
+<div class="surface mb-4">
+    <form asp-action="Categoria"
+          method="post"
+          class="d-flex gap-3 flex-wrap align-items-end">
+
+        <div>
+            <label for="nombre" class="form-label">
+                Nueva categoría
+            </label>
+
+            <input id="nombre"
+                   name="nombre"
+                   required
+                   maxlength="80"
+                   class="form-control"
+                   placeholder="Ej.: Pollos a la brasa" />
+        </div>
+
+        <button type="submit" class="btn btn-outline-secondary">
+            Crear categoría
+        </button>
+    </form>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="empty">
+        Crea una categoría y añade tus productos con sus precios reales.
+        Se mostrarán en la carta del cliente.
+    </div>
+}
+else
+{
+    <div class="surface table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Imagen</th>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Precio</th>
+                    <th>Disponible</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(p.ImagenUrl))
+                            {
+                                <img src="@p.ImagenUrl"
+                                     alt="@p.Nombre"
+                                     loading="lazy"
+                                     style="width:90px;height:70px;
+                                object-fit:cover;border-radius:10px;" />
+                            }
+                            else
+                            {
+                                <span class="text-muted small">
+                                    Sin imagen
+                                </span>
+                            }
+                        </td>
+
+                        <td>@p.Nombre</td>
+                        <td>@p.Categoria.Nombre</td>
+                        <td>S/ @p.Precio.ToString("N2")</td>
+                        <td>@(p.Disponible ? "Sí" : "No")</td>
+
+                        <td>
+                            <a asp-action="Editar"
+                               asp-route-id="@p.IdProducto"
+                               class="btn btn-outline-secondary btn-sm">
+                                Editar
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<script>
+    (() => {
+        const inputCategoria = document.getElementById('nombre');
+        if (!(inputCategoria instanceof HTMLInputElement)) return;
+
+        inputCategoria.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.altKey || e.metaKey) return;
+            if (/^[0-9]$/.test(e.key)) {
+                e.preventDefault();
+            }
+        });
+
+        inputCategoria.addEventListener('input', () => {
+            const limpio = inputCategoria.value.replace(/[0-9]/g, '');
+            if (inputCategoria.value !== limpio) {
+                inputCategoria.value = limpio;
+            }
+        });
+    })();
+</script>

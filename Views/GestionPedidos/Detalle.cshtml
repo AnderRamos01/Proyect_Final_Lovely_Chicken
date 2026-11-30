@@ -1,0 +1,18 @@
+@model ProyectoDiseño.Models.Pedido
+@{ViewData["Title"]="Gestionar pedido"; var version=Convert.ToBase64String(Model.Version); var cajas=(List<ProyectoDiseño.Models.Caja>)ViewBag.Cajas;}
+<a asp-action="Index">← Bandeja de pedidos</a><h1 class="page-heading mt-3">Pedido #@Model.IdPedido</h1><p>@Model.UsuarioCliente?.Nombres @Model.UsuarioCliente?.Apellidos · @Model.TelefonoContacto</p>
+<div class="row g-4"><div class="col-lg-7"><div class="surface"><p><span class="pill">@Model.Estado.Replace("_"," ")</span> · @Model.TipoAtencion.Replace("_"," ")</p><partial name="_DetalleProductos" model="Model" /><p>@Model.DireccionEntrega<br />@Model.ReferenciaEntrega</p>
+<h2 class="h5">Preparación</h2><form asp-action="Estado" method="post" class="d-flex gap-2 flex-wrap"><input type="hidden" name="id" value="@Model.IdPedido" /><input type="hidden" name="version" value="@version" />
+@if(Model.Estado=="REGISTRADO"){<button name="estado" value="EN_COCINA" class="btn btn-lovely">Enviar a cocina</button>@if(Model.EstadoPago=="PENDIENTE" && Model.Venta==null){<button name="estado" value="CANCELADO" class="btn btn-outline-danger">Cancelar pedido</button>}}
+@if(Model.Estado=="EN_COCINA"){<button name="estado" value="LISTO" class="btn btn-lovely">Marcar listo</button>}
+@if(Model.Estado=="LISTO"){<button name="estado" value="ENTREGADO" class="btn btn-lovely" disabled="@(Model.EstadoPago!="PAGADO" && Model.Venta==null)">Marcar entregado</button><small>Confirma primero el pago.</small>}
+</form></div></div><div class="col-lg-5"><div class="surface summary"><h2 class="h4">Verificación del pago</h2><p><strong>@Model.MedioPagoSolicitado</strong> · @Model.EstadoPago.Replace("_"," ")</p>
+@if(Model.ReferenciaPago!=null){<p>Operación informada: <strong>@Model.ReferenciaPago</strong></p>}
+@if(Model.Venta!=null){<div class="alert alert-success">Venta #@Model.Venta.IdVenta registrada. Pago confirmado.</div>}
+else if(Model.Estado!="CANCELADO"){
+<p class="small">Comprueba el abono de Yape en la cuenta del negocio, la aprobación del POS o la recepción del efectivo antes de confirmar.</p>
+<form asp-action="ConfirmarPago" method="post"><input type="hidden" name="id" value="@Model.IdPedido" /><input type="hidden" name="version" value="@version" /><label for="idCaja" class="form-label">Caja para registrar la venta</label><select id="idCaja" name="idCaja" class="form-select" required><option value="">Selecciona una caja abierta</option>@foreach(var c in cajas){<option value="@c.IdCaja">Caja #@c.IdCaja · @c.FechaApertura.ToString("dd/MM HH:mm")</option>}</select><div class="form-check mt-3"><input class="form-check-input" type="checkbox" id="verificado" name="verificado" value="true" required /><label for="verificado" class="form-check-label">Verifiqué que el negocio recibió el importe completo.</label></div><button class="btn btn-lovely mt-3" disabled="@(cajas.Count==0)">Confirmar pago y registrar venta</button></form>
+@if(cajas.Count==0){<p class="text-danger mt-2">Abre una caja desde la bandeja de pedidos.</p>}
+@if(Model.EstadoPago=="POR_VERIFICAR"){<form asp-action="RechazarYape" method="post" class="mt-3"><input type="hidden" name="id" value="@Model.IdPedido" /><input type="hidden" name="version" value="@version" /><button class="btn btn-outline-danger">Operación no encontrada</button></form>}
+}
+</div></div></div>

@@ -1,0 +1,245 @@
+@model ProyectoDiseño.ViewsModels.PanelAdministradorViewModel
+
+@{
+    ViewData["Title"] = "Panel de administración";
+}
+
+<style>
+    .admin-panel {
+        background: #f5f6fa;
+        padding: 28px;
+        border-radius: 20px;
+        margin-top: 24px;
+    }
+
+    .admin-header {
+        background: #812323;
+        color: white;
+        padding: 28px;
+        border-radius: 16px;
+        margin-bottom: 24px;
+    }
+
+    .admin-card {
+        background: white;
+        padding: 24px;
+        border-radius: 16px;
+        height: 100%;
+        border: 1px solid #e8e8e8;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, .04);
+    }
+
+    .admin-label {
+        color: #626976;
+        font-size: 15px;
+        margin-bottom: 12px;
+    }
+
+    .admin-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: #812323;
+        margin-bottom: 8px;
+    }
+
+    .admin-note {
+        color: #626976;
+        font-size: 14px;
+        margin-bottom: 0;
+    }
+</style>
+
+<div class="admin-panel">
+
+    <div class="admin-header">
+        <div class="d-flex justify-content-between align-items-center
+            flex-wrap gap-3">
+
+            <div>
+                <p class="mb-2">LOVELY CHICKEN · ADMINISTRACIÓN</p>
+                <h1 class="h3">Bienvenido, @User.Identity?.Name</h1>
+                <p class="mb-0">
+                    Resumen de la pollería ·
+                    @DateTime.Today.ToString("dd/MM/yyyy")
+                </p>
+            </div>
+
+            <form asp-controller="Login"
+                  asp-action="CerrarSesion"
+                  method="post">
+                <button type="submit" class="btn btn-light">
+                    Cerrar sesión
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success" role="alert">
+            @TempData["Mensaje"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="d-flex gap-2 flex-wrap mb-4">
+        <a asp-controller="GestionPedidos" asp-action="Index" class="btn btn-lovely">Gestionar pedidos y pagos</a>
+        <a asp-controller="Catalogo" asp-action="Index" class="btn btn-outline-secondary">Administrar la carta</a>
+        <a asp-controller="Cocina" asp-action="Index" class="btn btn-outline-dark">Monitor de cocina</a>
+        <a asp-controller="Administrador" asp-action="Mesas" class="btn btn-outline-secondary">Gestionar mesas</a>
+    </div>
+
+    <h2 class="h5 mb-3">Resumen del negocio</h2>
+
+    <div class="row g-3">
+
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="admin-card">
+                <h3 class="admin-label">Ventas de hoy</h3>
+                <p class="admin-value">
+                    S/ @Model.VentasHoy.ToString("N2")
+                </p>
+                <p class="admin-note">
+                    Total de ventas registradas hoy.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="admin-card">
+                <h3 class="admin-label">Pedidos pendientes</h3>
+                <p class="admin-value">@Model.PedidosPendientes</p>
+                <p class="admin-note">
+                    Registrados, en cocina o listos para entregar.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="admin-card">
+                <h3 class="admin-label">Mesas con pedidos activos</h3>
+                <p class="admin-value">@Model.MesasOcupadas</p>
+                <p class="admin-note">
+                    Mesas con pedidos pendientes de entrega.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="admin-card">
+                <h3 class="admin-label">Cajas abiertas</h3>
+                <p class="admin-value">@Model.CajasAbiertas</p>
+                <p class="admin-note">
+                    Sesiones de caja pendientes de cierre.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="admin-card">
+                <h3 class="admin-label">Productos registrados</h3>
+                <p class="admin-value">@Model.ProductosRegistrados</p>
+                <p class="admin-note">
+                    Productos registrados en la carta.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="admin-card">
+                <h3 class="admin-label">Insumos con stock bajo</h3>
+                <p class="admin-value">@Model.InsumosBajos</p>
+                <p class="admin-note">
+                    Insumos activos en el mínimo o por debajo.
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    @if (Model.InsumosBajos > 0)
+    {
+        <div class="alert alert-warning mt-4" role="alert">
+            Hay @Model.InsumosBajos insumo(s) que necesitan reposición.
+        </div>
+    }
+
+    <div class="admin-card mt-4">
+        <h2 class="h5 mb-2">Registrar personal</h2>
+        <p class="admin-note mb-3">
+            Crea una cuenta interna para cocina, caja o salón (mesero).
+        </p>
+
+        <form asp-controller="Administrador"
+              asp-action="CrearPersonal"
+              method="post"
+              class="row g-3"
+              autocomplete="off">
+            <div class="col-12 col-md-6 col-xl-2">
+                <label class="form-label">Rol</label>
+                <select name="rol" class="form-select" required>
+                    <option value="Cajero">Cajero</option>
+                    <option value="Cocina">Cocina</option>
+                    <option value="Mesero">Mesero</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-6 col-xl-2">
+                <label class="form-label">Nombres</label>
+                <input id="personalNombres" type="text" name="nombres" class="form-control" required maxlength="100" />
+            </div>
+            <div class="col-12 col-md-6 col-xl-3">
+                <label class="form-label">Apellidos</label>
+                <input id="personalApellidos" type="text" name="apellidos" class="form-control" required maxlength="100" />
+            </div>
+            <div class="col-12 col-md-6 col-xl-3">
+                <label class="form-label">Correo</label>
+                <input type="email" name="correo" class="form-control" required maxlength="254" autocomplete="off" />
+            </div>
+            <div class="col-12 col-md-6 col-xl-2">
+                <label class="form-label">Contraseña</label>
+                <input type="password" name="password" class="form-control" required minlength="6" autocomplete="new-password" />
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-lovely">
+                    Crear cuenta de personal
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <p class="admin-note mt-4">
+        Los indicadores se actualizan al recargar la página.
+    </p>
+</div>
+
+<script>
+    (() => {
+        const camposSoloLetras = ['personalNombres', 'personalApellidos'];
+
+        camposSoloLetras.forEach((id) => {
+            const input = document.getElementById(id);
+            if (!(input instanceof HTMLInputElement)) return;
+
+            input.addEventListener('keydown', (e) => {
+                if (e.ctrlKey || e.altKey || e.metaKey) return;
+                if (/^[0-9]$/.test(e.key)) {
+                    e.preventDefault();
+                }
+            });
+
+            input.addEventListener('input', () => {
+                const limpio = input.value.replace(/[0-9]/g, '');
+                if (input.value !== limpio) {
+                    input.value = limpio;
+                }
+            });
+        });
+    })();
+</script>

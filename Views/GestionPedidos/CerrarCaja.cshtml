@@ -1,0 +1,198 @@
+﻿@model ProyectoDiseño.ViewsModels.CerrarCajaViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Cerrar caja";
+}
+
+<h1 class="page-heading mb-3">
+    Cerrar caja #@Model.IdCaja
+</h1>
+
+<p class="muted">
+    Revisa los movimientos e ingresa el dinero en efectivo
+    que tienes físicamente en caja.
+</p>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="surface">
+            <h2 class="h5 mb-3">Resumen de efectivo</h2>
+
+            <table class="table">
+                <tbody>
+                    <tr>
+                        <td>Saldo inicial</td>
+                        <td class="text-end">
+                            S/ @Model.SaldoInicial.ToString("N2")
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Ventas en efectivo</td>
+                        <td class="text-end">
+                            S/ @Model.VentasEfectivo.ToString("N2")
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Otros ingresos de efectivo</td>
+                        <td class="text-end">
+                            S/ @Model.Ingresos.ToString("N2")
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Egresos de efectivo</td>
+                        <td class="text-end">
+                            − S/ @Model.Egresos.ToString("N2")
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Efectivo esperado</th>
+                        <th class="text-end">
+                            S/ @Model.EfectivoEsperado.ToString("N2")
+                        </th>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2 class="h5 mt-4">Pagos por otros medios</h2>
+
+            <p class="muted">
+                Estos importes no se suman al efectivo físico de la caja.
+            </p>
+
+            <table class="table">
+                <tbody>
+                    <tr>
+                        <td>Yape</td>
+                        <td class="text-end">
+                            S/ @Model.VentasYape.ToString("N2")
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Tarjeta</td>
+                        <td class="text-end">
+                            S/ @Model.VentasTarjeta.ToString("N2")
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="surface">
+            <h2 class="h5 mb-3">Confirmar cierre</h2>
+
+            <form asp-controller="GestionPedidos"
+                  asp-action="CerrarCaja"
+                  method="post">
+
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3"
+                     role="alert">
+                </div>
+
+                <input asp-for="IdCaja" type="hidden" />
+                <input asp-for="EsperadoMostrado" type="hidden" />
+
+                <div class="mb-3">
+                    <label asp-for="EfectivoContado" class="form-label">
+                        Efectivo contado (S/)
+                    </label>
+
+                    <input asp-for="EfectivoContado"
+                           type="number"
+                           min="0"
+                           max="99999999.99"
+                           step="0.01"
+                           required
+                           class="form-control"
+                           placeholder="Ejemplo: 150.00"
+                           aria-describedby="ayudaEfectivo" />
+
+                    <span asp-validation-for="EfectivoContado"
+                          class="text-danger">
+                    </span>
+
+                    <div id="ayudaEfectivo" class="form-text">
+                        Incluye el saldo inicial que aún permanezca
+                        en caja. No incluyas pagos por Yape ni tarjeta.
+                    </div>
+                </div>
+
+                <p id="diferencia"
+                   class="fw-semibold"
+                   aria-live="polite">
+                </p>
+
+                <p class="muted">
+                    Al confirmar, esta caja dejará de recibir cobros.
+                    Sus ventas y movimientos permanecerán guardados.
+                </p>
+
+                <div class="d-flex gap-2 flex-wrap">
+                    <button type="submit" class="btn btn-danger">
+                        Confirmar cierre de caja
+                    </button>
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Volver
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        (() => {
+            const campo = document.getElementById("EfectivoContado");
+            const mensaje = document.getElementById("diferencia");
+
+            const esperado =
+                @Model.EfectivoEsperado.ToString(CultureInfo.InvariantCulture);
+
+            const formato = new Intl.NumberFormat("es-PE", {
+                style: "currency",
+                currency: "PEN"
+            });
+
+            function actualizarDiferencia() {
+                const contado = campo.valueAsNumber;
+
+                mensaje.classList.remove("text-success", "text-danger");
+
+                if (!Number.isFinite(contado) || contado < 0) {
+                    mensaje.textContent =
+                        "Ingresa el efectivo contado para calcular la diferencia.";
+                    return;
+                }
+
+                const diferencia = Math.round(
+                    (contado - esperado) * 100
+                ) / 100;
+
+                if (diferencia === 0) {
+                    mensaje.textContent = "La caja cuadra: no hay diferencia.";
+                    mensaje.classList.add("text-success");
+                } else if (diferencia > 0) {
+                    mensaje.textContent =
+                        "Sobrante de efectivo: " + formato.format(diferencia);
+                    mensaje.classList.add("text-danger");
+                } else {
+                    mensaje.textContent =
+                        "Faltante de efectivo: " +
+                        formato.format(Math.abs(diferencia));
+                    mensaje.classList.add("text-danger");
+                }
+            }
+
+            campo.addEventListener("input", actualizarDiferencia);
+            actualizarDiferencia();
+        })();
+    </script>
+}

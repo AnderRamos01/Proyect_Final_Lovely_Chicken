@@ -1,0 +1,97 @@
+@model ProyectoDiseño.ViewsModels.LoginViewsModels
+
+@{
+    ViewData["Title"] = "Iniciar sesión";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+
+                <div class="text-center mb-3">
+                    <a class="lc-brand"
+                       asp-controller="@(User.IsInRole("Administrador") ? "Administrador" : User.IsInRole("Cajero") ? "GestionPedidos" : User.IsInRole("Cocina") ? "Cocina" : User.IsInRole("Mesero") ? "Mesero" : User.IsInRole("Cliente") ? "Cliente" : "Home")"
+                       asp-action="Index">
+                        Lovely<span>Chicken</span><small>HECHO PARA COMPARTIR</small>
+                    </a>
+                </div>
+
+                <p class="text-center text-muted">Iniciar sesión</p>
+
+                <form asp-controller="Login"
+                      asp-action="Index"
+                      method="post"
+                      autocomplete="off">
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger"
+                         role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Correo"
+                               class="form-label"></label>
+
+                        <input asp-for="Correo"
+                               class="form-control"
+                               autocomplete="off"
+                               readonly
+                               onfocus="this.removeAttribute('readonly');" />
+
+                        <span asp-validation-for="Correo"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label">
+                            Contraseña
+                        </label>
+
+                        <input asp-for="Password"
+                               class="form-control"
+                               autocomplete="new-password"
+                               readonly
+                               onfocus="this.removeAttribute('readonly');" />
+
+                        <span asp-validation-for="Password"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ModoAcceso" class="form-label">
+                            Ingresar como
+                        </label>
+
+                        <select asp-for="ModoAcceso" class="form-select">
+                            <option value="Cliente">Cliente</option>
+                            <option value="Cajero">Cajero</option>
+                            <option value="Cocina">Cocina</option>
+                            <option value="Mesero">Mesero</option>
+                            <option value="Administrador">Administrador</option>
+                        </select>
+
+                        <span asp-validation-for="ModoAcceso"
+                              class="text-danger"></span>
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-primary w-100">
+                        Ingresar
+                    </button>
+                </form>
+
+                <div class="text-center mt-3">
+                    <span>¿No tienes una cuenta?</span>
+                    <a asp-controller="Login" asp-action="Registro">
+                        Registrar cuenta
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

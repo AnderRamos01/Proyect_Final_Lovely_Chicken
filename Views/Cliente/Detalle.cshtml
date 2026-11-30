@@ -1,0 +1,21 @@
+@model ProyectoDiseño.Models.Pedido
+@inject Microsoft.Extensions.Options.IOptions<ProyectoDiseño.Services.TiendaOptions> Opciones
+@{ ViewData["Title"] = "Pedido #" + Model.IdPedido; var tienda = Opciones.Value; }
+<a asp-action="Pedidos">← Mis pedidos</a><div class="d-flex justify-content-between align-items-center mt-3"><h1 class="page-heading">Pedido #@Model.IdPedido</h1><a asp-action="Detalle" asp-route-id="@Model.IdPedido" class="btn btn-outline-secondary">Actualizar estado</a></div>
+<p class="muted">@Model.Fecha.ToString("dd/MM/yyyy HH:mm") · @Model.TipoAtencion.Replace("_", " ")</p>
+<div class="d-flex flex-wrap gap-2 mb-4">@foreach(var estado in new[]{"REGISTRADO","EN_COCINA","LISTO","ENTREGADO"}){<span class="step @(Model.Estado == estado ? "current" : "")">@estado.Replace("_", " ")</span>}@if(Model.Estado=="CANCELADO"){<span class="step current">CANCELADO</span>}</div>
+<div class="row g-4"><div class="col-lg-7"><div class="surface"><h2 class="h4">Lo que pediste</h2><partial name="_DetalleProductos" model="Model" />
+@if(Model.TipoAtencion=="DELIVERY"){<h3 class="h6 mt-4">Dirección de entrega</h3><p>@Model.DireccionEntrega<br />@Model.ReferenciaEntrega</p>}
+<p class="muted mb-0">Contacto: @Model.TelefonoContacto</p></div></div><div class="col-lg-5"><div class="surface summary"><h2 class="h4">Tu pago</h2><p><strong>@Model.MedioPagoSolicitado</strong> · <span class="pill">@Model.EstadoPago.Replace("_", " ")</span></p>
+@if(Model.EstadoPago=="PAGADO"){<div class="alert alert-success">El local confirmó tu pago.</div>}
+else if(Model.Estado=="CANCELADO"){<p>Este pedido fue cancelado. No realices ningún pago.</p>}
+else if(Model.MedioPagoSolicitado=="YAPE") {
+@if(tienda.YapeDisponible){<p>Envía el importe exacto a:</p><h3 class="h4">@tienda.YapeNumero</h3><p>Titular: <strong>@tienda.YapeTitular</strong>. Comprueba el titular antes de pagar.</p>
+@if(!string.IsNullOrWhiteSpace(tienda.YapeQrRuta) && tienda.YapeQrRuta.StartsWith("/images/")){<img src="@tienda.YapeQrRuta" alt="QR de Yape de la pollería" class="img-fluid mb-3" style="max-width:220px" />}
+}else{<p class="text-danger">El local debe configurar sus datos de Yape. No envíes dinero hasta confirmarlos.</p>}
+@if(Model.EstadoPago=="POR_VERIFICAR"){<p class="alert alert-info">Operación @Model.ReferenciaPago enviada. Estamos verificando la recepción del dinero; no vuelvas a pagar.</p>}
+<form asp-action="InformarYape" method="post"><input type="hidden" name="id" value="@Model.IdPedido" /><label for="referencia" class="form-label">Número de operación</label><input id="referencia" name="referencia" value="@Model.ReferenciaPago" maxlength="80" required class="form-control" /><button class="btn btn-lovely mt-3">Enviar para verificación</button></form>
+<p class="muted small mt-3">No ingreses tu clave ni códigos de seguridad. El número de operación no acredita el pago por sí solo.</p>
+}else if(Model.MedioPagoSolicitado=="TARJETA"){<p>Paga con el POS al recoger tu pedido@(Model.TipoAtencion=="DELIVERY" ? " o al recibirlo, según lo coordinado con el local" : ""). No ingreses datos de tarjeta en esta página.</p>}
+else{<p>Paga en efectivo al recoger o recibir tu pedido. El personal confirmará el cobro.</p>}
+</div></div></div>

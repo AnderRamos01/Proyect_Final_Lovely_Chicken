@@ -1,0 +1,122 @@
+﻿@model ProyectoDiseño.ViewsModels.RegistroViewModel
+
+@{
+    ViewData["Title"] = "Registrar cuenta";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+
+                <h1 class="h3 text-center">Lovely Chicken</h1>
+                <p class="text-center text-muted">Registrar cuenta</p>
+
+                <form asp-controller="Login"
+                      asp-action="Registro"
+                      method="post">
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger"
+                         role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Nombres" class="form-label"></label>
+                        <input asp-for="Nombres"
+                               class="form-control"
+                               autocomplete="given-name" />
+                        <span asp-validation-for="Nombres"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Apellidos" class="form-label"></label>
+                        <input asp-for="Apellidos"
+                               class="form-control"
+                               autocomplete="family-name" />
+                        <span asp-validation-for="Apellidos"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Correo" class="form-label"></label>
+                        <input asp-for="Correo"
+                               class="form-control"
+                               autocomplete="email" />
+                        <span asp-validation-for="Correo"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label">
+                            Contraseña
+                        </label>
+                        <input asp-for="Password"
+                               class="form-control"
+                               autocomplete="new-password" />
+                        <span asp-validation-for="Password"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ConfirmarPassword" class="form-label">
+                            Confirmar contraseña
+                        </label>
+                        <input asp-for="ConfirmarPassword"
+                               class="form-control"
+                               autocomplete="new-password" />
+                        <span asp-validation-for="ConfirmarPassword"
+                              class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        Crear cuenta
+                    </button>
+                    @if (TempData["Mensaje"] is string mensaje)
+                    {
+                        <div class="alert alert-success" role="status">
+                            @mensaje
+                        </div>
+                    }
+                </form>
+
+                <div class="text-center mt-3">
+                    <a asp-controller="Login" asp-action="Index">
+                        Volver a iniciar sesión
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const camposSinNumeros = ['Nombres', 'Apellidos'];
+
+            camposSinNumeros.forEach((id) => {
+                const input = document.getElementById(id);
+                if (!(input instanceof HTMLInputElement)) return;
+
+                input.setAttribute('inputmode', 'text');
+
+                input.addEventListener('keydown', (e) => {
+                    if (e.ctrlKey || e.altKey || e.metaKey) return;
+                    if (/^[0-9]$/.test(e.key)) {
+                        e.preventDefault();
+                    }
+                });
+
+                input.addEventListener('input', () => {
+                    const limpio = input.value.replace(/[0-9]/g, '');
+                    if (input.value !== limpio) {
+                        input.value = limpio;
+                    }
+                });
+            });
+        })();
+    </script>
+}

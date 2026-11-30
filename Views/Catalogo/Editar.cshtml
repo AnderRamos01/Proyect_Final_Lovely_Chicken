@@ -1,0 +1,141 @@
+@model ProyectoDiseño.ViewsModels.ProductoFormulario
+
+@{
+    ViewData["Title"] = "Producto";
+}
+
+<h1 class="page-heading">
+    @(Model.IdProducto == 0 ? "Nuevo producto" : "Editar producto")
+</h1>
+
+<form asp-controller="Catalogo"
+      asp-action="Editar"
+      method="post"
+      enctype="multipart/form-data"
+      class="surface"
+      style="max-width:700px">
+
+    <div asp-validation-summary="All"
+         class="text-danger"
+         role="alert"></div>
+
+    <input asp-for="IdProducto" type="hidden" />
+
+    <div class="mb-3">
+        <label asp-for="Nombre" class="form-label"></label>
+        <input asp-for="Nombre" class="form-control" />
+        <span asp-validation-for="Nombre" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Descripcion" class="form-label">
+            Descripción
+        </label>
+        <textarea asp-for="Descripcion"
+                  class="form-control"
+                  rows="3"></textarea>
+        <span asp-validation-for="Descripcion"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Precio" class="form-label">
+            Precio (S/)
+        </label>
+        <input asp-for="Precio"
+               type="number"
+               min="0.01"
+               max="99999"
+               step="0.01"
+               class="form-control" />
+        <span asp-validation-for="Precio" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="IdCategoria" class="form-label">
+            Categoría
+        </label>
+
+        <select asp-for="IdCategoria" class="form-select">
+            <option value="">Selecciona una categoría</option>
+
+            @foreach (var categoria in Model.Categorias)
+            {
+                <option value="@categoria.IdCategoria">
+                    @categoria.Nombre
+                </option>
+            }
+        </select>
+
+        <span asp-validation-for="IdCategoria"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Imagen" class="form-label">
+            Fotografía del producto
+        </label>
+
+        <input asp-for="Imagen"
+               type="file"
+               accept=".jpg,.jpeg,.png"
+               class="form-control" />
+
+        <span asp-validation-for="Imagen"
+              class="text-danger"></span>
+
+        <p class="text-muted small mt-2">
+            JPG o PNG, máximo 2 MB.
+            Si no seleccionas otra foto, se conserva la actual.
+        </p>
+
+        @if (!string.IsNullOrWhiteSpace(Model.ImagenUrl))
+        {
+            <img src="@Model.ImagenUrl"
+                 alt="Fotografía actual del producto"
+                 class="img-thumbnail"
+                 style="width:200px;height:150px;object-fit:cover;" />
+        }
+    </div>
+
+    <div class="form-check mb-3">
+        <input asp-for="Disponible" class="form-check-input" />
+        <label asp-for="Disponible" class="form-check-label">
+            Mostrar en la carta
+        </label>
+    </div>
+
+    <button type="submit" class="btn btn-lovely">
+        Guardar producto
+    </button>
+
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        Volver
+    </a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const inputNombre = document.getElementById('Nombre');
+            if (!(inputNombre instanceof HTMLInputElement)) return;
+
+            inputNombre.setAttribute('inputmode', 'text');
+
+            inputNombre.addEventListener('keydown', (e) => {
+                if (e.ctrlKey || e.altKey || e.metaKey) return;
+                if (/^[0-9]$/.test(e.key)) {
+                    e.preventDefault();
+                }
+            });
+
+            inputNombre.addEventListener('input', () => {
+                const limpio = inputNombre.value.replace(/[0-9]/g, '');
+                if (inputNombre.value !== limpio) {
+                    inputNombre.value = limpio;
+                }
+            });
+        })();
+    </script>
+}

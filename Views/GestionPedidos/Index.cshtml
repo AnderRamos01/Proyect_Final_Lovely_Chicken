@@ -1,0 +1,132 @@
+@model List<ProyectoDiseño.Models.Pedido>
+
+@{
+    ViewData["Title"] = "Pedidos y pagos";
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+    <h1 class="page-heading mb-0">Pedidos y pagos</h1>
+
+    <div class="d-flex gap-2">
+        <a asp-controller="GestionPedidos"
+           asp-action="CerrarCaja"
+           class="btn btn-outline-danger">
+            Cerrar mi caja
+        </a>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+            Actualizar bandeja
+        </a>
+    </div>
+</div>
+
+<p class="muted">
+    Últimos 100 pedidos. Abre un pedido para gestionar la preparación
+    y verificar su pago.
+</p>
+
+<div class="surface mb-4">
+    <form asp-action="AbrirCaja"
+          method="post"
+          class="d-flex gap-3 flex-wrap align-items-end">
+
+        <div>
+            <label for="saldoInicial" class="form-label">
+                Saldo inicial de tu caja (S/)
+            </label>
+
+            <input id="saldoInicial"
+                   name="saldoInicial"
+                   type="number"
+                   step="0.01"
+                   min="0"
+                   max="99999999.99"
+                   value="0"
+                   required
+                   class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-lovely">
+            Abrir mi caja
+        </button>
+
+        <span class="small muted">
+            Si ya tienes una caja abierta, se utiliza esa misma.
+        </span>
+    </form>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="empty">
+        Aún no hay pedidos. Aparecerán aquí cuando un cliente
+        confirme su carrito.
+    </div>
+}
+else
+{
+    <div class="surface table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Pedido</th>
+                    <th>Cliente</th>
+                    <th>Entrega</th>
+                    <th>Estado</th>
+                    <th>Pago</th>
+                    <th>Total</th>
+                    <th></th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td>
+                            #@p.IdPedido
+                            <br />
+                            <small>
+                                @p.Fecha.ToString("dd/MM HH:mm")
+                            </small>
+                        </td>
+
+                        <td>
+                            @p.UsuarioCliente?.Nombres
+                            @p.UsuarioCliente?.Apellidos
+                        </td>
+
+                        <td>
+                            @p.TipoAtencion.Replace("_", " ")
+                        </td>
+
+                        <td>
+                            @p.Estado.Replace("_", " ")
+                        </td>
+
+                        <td>
+                            @p.MedioPagoSolicitado
+                            <br />
+                            <span class="pill">
+                                @p.EstadoPago.Replace("_", " ")
+                            </span>
+                        </td>
+
+                        <td>
+                            S/ @((p.DetallesPedido.Sum(d => d.Subtotal)
+                                                            + p.CostoDelivery).ToString("N2"))
+                        </td>
+
+                        <td>
+                            <a asp-action="Detalle"
+                               asp-route-id="@p.IdPedido">
+                                Gestionar
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

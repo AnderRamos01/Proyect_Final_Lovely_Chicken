@@ -1,0 +1,102 @@
+@inject Microsoft.Extensions.Options.IOptions<ProyectoDiseño.Services.TiendaOptions> Tienda
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · Lovely Chicken</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/lovely.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="lc-header">
+        <nav class="container d-flex align-items-center justify-content-between flex-wrap gap-3 py-3" aria-label="Navegación principal">
+            <a class="lc-brand"
+               asp-controller="Home"
+               asp-action="Index">
+                Lovely<span>Chicken</span><small>HECHO PARA COMPARTIR</small>
+            </a>
+
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <a asp-controller="Home" asp-action="Index">Inicio</a>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    @if (User.IsInRole("Cliente"))
+                    {
+                        <a asp-controller="Cliente" asp-action="Index">Nuestra carta</a>
+                        <a asp-controller="Cliente" asp-action="Pedidos">Mis pedidos</a>
+                        <a asp-controller="Cliente" asp-action="Perfil">Mi perfil</a>
+                        <a class="btn btn-lovely" asp-controller="Cliente" asp-action="Carrito">Mi carrito</a>
+                    }
+                    else if (User.IsInRole("Administrador"))
+                    {
+                        <a asp-controller="Administrador" asp-action="Index">Resumen</a>
+                        <a asp-controller="GestionPedidos" asp-action="Index">Pedidos y pagos</a>
+                        <a asp-controller="Cocina" asp-action="Index">Monitor cocina</a>
+                        <a asp-controller="Catalogo" asp-action="Index">Carta y categorías</a>
+                        <a asp-controller="Administrador" asp-action="Mesas">Mesas</a>
+                        <a asp-controller="Mesero" asp-action="Index">Pedidos salón</a>
+                    }
+                    else if (User.IsInRole("Mesero"))
+                    {
+                        <a asp-controller="Mesero" asp-action="Index">Pedidos salón</a>
+                    }
+                    else if (User.IsInRole("Cajero"))
+                    {
+                        <a asp-controller="GestionPedidos" asp-action="Index">Pedidos y pagos</a>
+                    }
+                    else if (User.IsInRole("Cocina"))
+                    {
+                        <a asp-controller="Cocina" asp-action="Index">Pedidos en cocina</a>
+                    }
+
+                    <form asp-controller="Login" asp-action="CerrarSesion" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">Salir</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="btn btn-lovely btn-sm" asp-controller="Login" asp-action="Index">Iniciar sesión</a>
+                }
+            </div>
+        </nav>
+    </header>
+
+    <main class="container py-4">
+        @if (TempData["Mensaje"] is string mensaje)
+        {
+            <div class="alert alert-success" role="status">@mensaje</div>
+        }
+        @if (TempData["Error"] is string error)
+        {
+            <div class="alert alert-danger" role="alert">@error</div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="container py-4 mt-4 border-top text-muted">
+        <strong>Lovely Chicken · Cajamarca</strong>
+        @if (!string.IsNullOrWhiteSpace(Tienda.Value.Direccion))
+        {
+            <p class="mb-1">@Tienda.Value.Direccion</p>
+        }
+        @if (!string.IsNullOrWhiteSpace(Tienda.Value.Horario))
+        {
+            <p class="mb-1">@Tienda.Value.Horario</p>
+        }
+        <small>Tu pedido, preparado con cariño.</small>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted) {
+                window.location.reload();
+            }
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

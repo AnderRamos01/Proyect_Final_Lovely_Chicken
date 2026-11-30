@@ -1,0 +1,220 @@
+@model ProyectoDiseño.ViewsModels.CheckoutViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Mi carrito";
+}
+
+<h1 class="page-heading">Tu pedido, a tu gusto</h1>
+<p class="muted">Revisa las cantidades, elige la entrega y confirma el total.</p>
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+
+@if (Model.Lineas.Count == 0)
+{
+    <div class="empty">
+        <h2 class="h5">Tu carrito está vacío</h2>
+        <a asp-action="Index" class="btn btn-lovely mt-3">Explorar la carta</a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="surface">
+                @foreach (var l in Model.Lineas)
+                {
+                    <div class="border-bottom pb-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <h2 class="h5 mb-1">@l.Nombre</h2>
+                                <p class="muted mb-2">S/ @l.Precio.ToString("N2") por unidad</p>
+                            </div>
+                            <div class="text-end">
+                                <strong class="d-block">S/ @l.Subtotal.ToString("N2")</strong>
+                            </div>
+                        </div>
+
+                        @if (!l.Disponible)
+                        {
+                            <p class="text-danger">Ya no está disponible. Retíralo para continuar.</p>
+                        }
+
+                        <form asp-controller="Cliente" asp-action="Actualizar" method="post" id="form-upd-@l.IdProducto" class="row g-2">
+                            <input type="hidden" name="id" value="@l.IdProducto" />
+                            <div class="col-4">
+                                <label for="cantidad-@l.IdProducto" class="form-label">Cantidad</label>
+                                <input id="cantidad-@l.IdProducto" type="number" min="0" max="20" name="cantidad" value="@l.Cantidad" class="form-control" required />
+                            </div>
+                            <div class="col-8">
+                                <label for="nota-@l.IdProducto" class="form-label">Observaciones</label>
+                                <input id="nota-@l.IdProducto" name="observaciones" value="@l.Observaciones" maxlength="250" class="form-control" placeholder="Ej.: sin cremas" />
+                            </div>
+                        </form>
+
+                        <div class="d-flex align-items-center gap-2 flex-wrap mt-2">
+                            <button type="submit" form="form-upd-@l.IdProducto" class="btn btn-outline-secondary btn-sm">
+                                Guardar cambios
+                            </button>
+
+                            <form asp-controller="Cliente" asp-action="Quitar" method="post" class="m-0">
+                                <input type="hidden" name="id" value="@l.IdProducto" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    Quitar
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                }
+                <a asp-action="Index">← Seguir eligiendo</a>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <form asp-controller="Cliente"
+                  asp-action="Confirmar"
+                  method="post"
+                  class="surface summary"
+                  id="checkout"
+                  data-subtotal="@Model.Subtotal.ToString(CultureInfo.InvariantCulture)"
+                  data-tarifa="@Model.TarifaDelivery.ToString(CultureInfo.InvariantCulture)"
+                  data-pos-delivery="@(Model.PosDelivery ? "true" : "false")">
+                <input asp-for="Token" type="hidden" />
+                <input asp-for="TotalMostrado" type="hidden" id="totalMostrado" />
+                <h2 class="h4">Entrega y pago</h2>
+
+                <label asp-for="TipoAtencion" class="form-label mt-3">¿Cómo lo recibes?</label>
+                <select asp-for="TipoAtencion" class="form-select" id="entrega">
+                    <option value="PARA_LLEVAR">Recoger en el local</option>
+                    <option value="SALON">Comer en el salón</option>
+                    <option value="DELIVERY" disabled="@(!Model.DeliveryHabilitado)">Delivery @(!Model.DeliveryHabilitado ? "(no habilitado)" : "")</option>
+                </select>
+
+                <div id="mesaCampos" class="mt-3" hidden>
+                    <label asp-for="IdMesa" class="form-label">Elige una mesa disponible</label>
+                    <select asp-for="IdMesa" class="form-select" id="selectMesa">
+                        <option value="">-- Selecciona una mesa --</option>
+                        @foreach (var m in Model.MesasDisponibles)
+                        {
+                            <option value="@m.IdMesa">Mesa #@m.Numero (Cap. @m.Capacidad)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="IdMesa" class="text-danger"></span>
+                    @if (Model.MesasDisponibles.Count == 0)
+                    {
+                        <p class="small text-danger mt-1">No hay mesas disponibles en este momento.</p>
+                    }
+                </div>
+
+                <label asp-for="Telefono" class="form-label mt-3">Teléfono de contacto</label>
+                <input asp-for="Telefono" class="form-control" autocomplete="tel" />
+                <span asp-validation-for="Telefono" class="text-danger"></span>
+
+                <div id="direccionCampos">
+                    <label asp-for="Direccion" class="form-label mt-3">Dirección de entrega</label>
+                    <input asp-for="Direccion" class="form-control" autocomplete="street-address" />
+                    <span asp-validation-for="Direccion" class="text-danger"></span>
+
+                    <label asp-for="Referencia" class="form-label mt-3">Referencia de la dirección</label>
+                    <input asp-for="Referencia" class="form-control" />
+                </div>
+
+                <label asp-for="MedioPago" class="form-label mt-3">Medio de pago</label>
+                <select asp-for="MedioPago" class="form-select" id="pago">
+                    <option value="EFECTIVO">Efectivo al recibir</option>
+                    <option value="YAPE" disabled="@(!Model.YapeHabilitado)">Yape @(!Model.YapeHabilitado ? "(por configurar)" : "")</option>
+                    <option value="TARJETA" id="opcionTarjeta">Tarjeta mediante POS</option>
+                </select>
+                <p id="notaPago" class="small muted mt-2" aria-live="polite"></p>
+
+                <hr />
+                <div class="d-flex justify-content-between">
+                    <span>Productos</span>
+                    <strong>S/ @Model.Subtotal.ToString("N2")</strong>
+                </div>
+                <div class="d-flex justify-content-between mt-2">
+                    <span>Delivery</span>
+                    <strong id="costoDelivery"></strong>
+                </div>
+                <div class="d-flex justify-content-between mt-3 h4">
+                    <span>Total</span>
+                    <strong id="totalVisible" aria-live="polite">S/ @Model.Total.ToString("N2")</strong>
+                </div>
+
+                <p class="small muted">El pedido se enviará a administración. Elegir un medio de pago no confirma que esté pagado.</p>
+                <button class="btn btn-lovely w-100" disabled="@(Model.Lineas.Any(x => !x.Disponible))">Confirmar pedido</button>
+            </form>
+        </div>
+    </div>
+}
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const checkout = document.getElementById('checkout');
+            const entregaEl = document.getElementById('entrega');
+            const pagoEl = document.getElementById('pago');
+
+            if (!checkout || !(entregaEl instanceof HTMLSelectElement) || !(pagoEl instanceof HTMLSelectElement)) {
+                return;
+            }
+
+            const entrega = entregaEl;
+            const pago = pagoEl;
+
+            const subtotal = parseFloat(checkout.dataset.subtotal ?? '0') || 0;
+            const tarifa = parseFloat(checkout.dataset.tarifa ?? '0') || 0;
+            const posDelivery = (checkout.dataset.posDelivery ?? 'false') === 'true';
+
+            const mesaCampos = document.getElementById('mesaCampos');
+            const direccionCampos = document.getElementById('direccionCampos');
+            const opcionTarjetaEl = document.getElementById('opcionTarjeta');
+            const opcionTarjeta = opcionTarjetaEl instanceof HTMLOptionElement ? opcionTarjetaEl : null;
+            const totalVisible = document.getElementById('totalVisible');
+            const totalMostradoEl = document.getElementById('totalMostrado');
+            const totalMostrado = totalMostradoEl instanceof HTMLInputElement ? totalMostradoEl : null;
+            const costoDelivery = document.getElementById('costoDelivery');
+            const notaPago = document.getElementById('notaPago');
+
+            function actualizar() {
+                const salon = entrega.value === 'SALON';
+                const delivery = entrega.value === 'DELIVERY';
+
+                if (mesaCampos) {
+                    mesaCampos.hidden = !salon;
+                }
+                if (direccionCampos) {
+                    direccionCampos.hidden = !delivery;
+                }
+                if (opcionTarjeta) {
+                    opcionTarjeta.disabled = delivery && !posDelivery;
+                }
+                if (delivery && !posDelivery && pago.value === 'TARJETA') {
+                    pago.value = 'EFECTIVO';
+                }
+
+                const total = subtotal + (delivery ? tarifa : 0);
+                if (totalVisible) {
+                    totalVisible.textContent = 'S/ ' + total.toFixed(2);
+                }
+                if (totalMostrado) {
+                    totalMostrado.value = total.toFixed(2);
+                }
+                if (costoDelivery) {
+                    costoDelivery.textContent = 'S/ ' + (delivery ? tarifa : 0).toFixed(2);
+                }
+                if (notaPago) {
+                    if (pago.value === 'YAPE') {
+                        notaPago.textContent = 'Al confirmar verás el número y, si está configurado, el QR. Envía la operación para verificación.';
+                    } else if (pago.value === 'TARJETA') {
+                        notaPago.textContent = 'Paga presencialmente con el POS. Aquí no solicitamos datos de tu tarjeta.';
+                    } else {
+                        notaPago.textContent = 'Paga en efectivo al recoger o recibir el pedido.';
+                    }
+                }
+            }
+
+            entrega.addEventListener('change', actualizar);
+            pago.addEventListener('change', actualizar);
+            actualizar();
+        })();
+    </script>
+}

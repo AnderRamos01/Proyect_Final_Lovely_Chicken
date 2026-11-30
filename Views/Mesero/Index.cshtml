@@ -1,0 +1,76 @@
+﻿@model IEnumerable<ProyectoDiseño.Models.Pedido>
+
+@{
+    ViewData["Title"] = "Pedidos - Mesero";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="page-heading mb-0">Pedidos activos</h1>
+        <p class="muted mb-0">Edita cantidades, observaciones o mesa, o elimina/cancela pedidos antes de cobrar o entregar.</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Actualizar</a>
+</div>
+
+@if (TempData["Mensaje"] is string mensaje)
+{
+    <div class="alert alert-success" role="status">@mensaje</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="empty">
+        No hay pedidos activos en este momento.
+    </div>
+}
+else
+{
+    <div class="table-responsive surface">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Atención / Mesa</th>
+                    <th>Estado</th>
+                    <th>Pago</th>
+                    <th>Total</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    var version = p.Version != null ? Convert.ToBase64String(p.Version) : string.Empty;
+                    var total = p.DetallesPedido.Sum(d => d.Cantidad * d.PrecioUnitario) + p.CostoDelivery;
+
+                    <tr>
+                        <td><strong>#@p.IdPedido</strong></td>
+                        <td>@(p.TipoAtencion == "SALON" && p.Mesa != null ? $"Salón · Mesa #{p.Mesa.Numero}" : p.TipoAtencion.Replace("_", " "))</td>
+                        <td><span class="badge bg-secondary">@p.Estado</span></td>
+                        <td><span class="badge bg-info text-dark">@p.EstadoPago</span></td>
+                        <td><strong>S/ @total.ToString("N2")</strong></td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                                @if (p.Estado is not ("ENTREGADO" or "CANCELADO") && p.EstadoPago != "PAGADO")
+                                {
+                                    <a asp-action="Editar" asp-route-id="@p.IdPedido" class="btn btn-sm btn-outline-primary">Editar</a>
+
+                                    <form asp-action="Eliminar" method="post" class="d-inline" onsubmit="return confirm('¿Eliminar/cancelar el pedido #@p.IdPedido?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@p.IdPedido" />
+                                        <input type="hidden" name="version" value="@version" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

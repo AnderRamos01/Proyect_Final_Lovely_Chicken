@@ -1,0 +1,6 @@
+@model List<ProyectoDiseño.Models.Pedido>
+@{ ViewData["Title"] = "Mis pedidos"; }
+<div class="d-flex justify-content-between align-items-center mb-4"><h1 class="page-heading">Mis pedidos</h1><a asp-action="Pedidos" class="btn btn-outline-secondary">Actualizar</a></div>
+<p class="muted">Tus últimos 100 pedidos. Actualiza para ver los cambios de preparación y pago.</p>
+@if(Model.Count == 0){<div class="empty">Todavía no has realizado pedidos. <a asp-action="Index">Explora la carta</a>.</div>}
+@foreach(var p in Model){<article class="surface mb-3"><div class="d-flex flex-wrap justify-content-between gap-3"><div><h2 class="h5">Pedido #@p.IdPedido</h2><p class="muted">@p.Fecha.ToString("dd/MM/yyyy HH:mm") · @p.TipoAtencion.Replace("_", " ")</p><span class="pill">@p.Estado.Replace("_", " ")</span> <span class="pill">Pago: @p.EstadoPago.Replace("_", " ")</span></div><div class="text-end"><p class="price">S/ @((p.DetallesPedido.Sum(d => d.Subtotal) + p.CostoDelivery).ToString("N2"))</p><a asp-action="Detalle" asp-route-id="@p.IdPedido">Ver detalle →</a></div></div></article>}

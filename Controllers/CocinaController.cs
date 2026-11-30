@@ -45,9 +45,16 @@ namespace ProyectoDiseño.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            if (pedido.Estado == "CANCELADO" || pedido.Estado == "ENTREGADO" || pedido.Estado == "LISTO")
+            bool transicionValida = (pedido.Estado, nuevoEstado) switch
             {
-                TempData["Error"] = $"El pedido #{idPedido} ya no está pendiente en cocina ({pedido.Estado}).";
+                ("REGISTRADO", "EN_COCINA") => true,
+                ("EN_COCINA", "LISTO") => true,
+                _ => false
+            };
+
+            if (!transicionValida)
+            {
+                TempData["Error"] = $"No se puede cambiar el pedido #{idPedido} de {pedido.Estado} a {nuevoEstado}.";
                 return RedirectToAction(nameof(Index));
             }
 

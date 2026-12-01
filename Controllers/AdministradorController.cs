@@ -191,10 +191,7 @@ namespace ProyectoDiseño.Controllers
         public async Task<IActionResult> CambiarEstadoMesa(int idMesa, string nuevoEstado)
         {
             if (nuevoEstado != "DISPONIBLE" && nuevoEstado != "OCUPADA")
-            {
-                TempData["Error"] = "El estado solicitado no es válido. Selecciona DISPONIBLE u OCUPADA.";
-                return RedirectToAction(nameof(Mesas));
-            }
+                return BadRequest();
 
             var mesa = await _context.Mesas.FindAsync(idMesa);
             if (mesa == null) return NotFound();

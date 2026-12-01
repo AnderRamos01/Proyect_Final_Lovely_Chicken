@@ -65,13 +65,16 @@ else
                                 <button type="submit" class="btn btn-outline-primary w-100">En Preparación</button>
                             </form>
                         }
-                        <form asp-action="CambiarEstado" method="post" class="w-100">
+                        else if (pedido.Estado == "EN_COCINA")
+                        {
+                            <form asp-action="CambiarEstado" method="post" class="w-100">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="idPedido" value="@pedido.IdPedido" />
                             <input type="hidden" name="nuevoEstado" value="LISTO" />
                             <input type="hidden" name="version" value="@version" />
                             <button type="submit" class="btn btn-success w-100"><i class="bi bi-check-lg"></i> Listo</button>
-                        </form>
+                            </form>
+                        }
                     </div>
                 </div>
             </div>

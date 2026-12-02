@@ -28,6 +28,7 @@ builder.Services.Configure<Microsoft.AspNetCore.Builder.RequestLocalizationOptio
         options.RequestCultureProviders.Clear();
     });
 
+
 // Configurar las opciones de la tienda.
 builder.Services.AddOptions<ProyectoDiseño.Services.TiendaOptions>()
     .Bind(builder.Configuration.GetSection("Tienda"))
@@ -40,6 +41,7 @@ builder.Services.AddOptions<ProyectoDiseño.Services.TiendaOptions>()
 builder.Services.AddScoped<ProyectoDiseño.Services.CarritoService>();
 
 builder.Services.AddDistributedMemoryCache();
+
 
 // Configurar la sesión del carrito.
 builder.Services.AddSession(options =>

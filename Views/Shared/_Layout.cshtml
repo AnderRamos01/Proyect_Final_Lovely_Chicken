@@ -75,28 +75,49 @@
         @RenderBody()
     </main>
 
-    <footer class="container py-4 mt-4 border-top text-muted">
-        <strong>Lovely Chicken · Cajamarca</strong>
-        @if (!string.IsNullOrWhiteSpace(Tienda.Value.Direccion))
-        {
-            <p class="mb-1">@Tienda.Value.Direccion</p>
-        }
-        @if (!string.IsNullOrWhiteSpace(Tienda.Value.Horario))
-        {
-            <p class="mb-1">@Tienda.Value.Horario</p>
-        }
-        <small>Tu pedido, preparado con cariño.</small>
+    <footer class="lc-footer container mt-4">
+        <div class="lc-footer-content">
+
+            <div class="lc-footer-info">
+                <strong class="lc-footer-brand">
+                    Lovely <span>Chicken</span>
+                </strong>
+
+                <p class="lc-footer-location">Cajamarca, Perú</p>
+
+                @if (!string.IsNullOrWhiteSpace(Tienda.Value.Direccion))
+                {
+                    <p class="mb-1">@Tienda.Value.Direccion</p>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(Tienda.Value.Horario))
+                {
+                    <p class="mb-1">@Tienda.Value.Horario</p>
+                }
+            </div>
+
+            <div class="lc-footer-message">
+                <p>Tu pedido, preparado con cariño.</p>
+                <small>
+                    © @DateTime.Now.Year Lovely Chicken.
+                    Todos los derechos reservados.
+                </small>
+            </div>
+
+        </div>
     </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
     <script>
-        window.addEventListener('pageshow', (event) => {
-            if (event.persisted) {
-                window.location.reload();
-            }
-        });
+            window.addEventListener('pageshow', (event) => {
+                if (event.persisted) {
+                    window.location.reload();
+                }
+            });
     </script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
